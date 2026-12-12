@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "src/test/*", "effect": "deny" },
+    { "action": "edit", "resource": "pom.xml", "effect": "deny" },
+    { "action": "edit", "resource": "sensor/*", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/plugins/*", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": "docs/quality-sensor/*", "effect": "deny" }
+  ]
+}

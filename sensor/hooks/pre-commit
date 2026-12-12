@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+expected=$(git show sensor-baseline:sensor/baseline.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["protected_hashes"]["sensor/quality_sensor.py"])')
+actual=$(sha256sum sensor/quality_sensor.py | awk '{print $1}')
+
+if [ "$expected" != "$actual" ]; then
+  echo "QUALITY SENSOR: o script do sensor foi alterado; commit bloqueado." >&2
+  exit 1
+fi
+
+exec python3 sensor/quality_sensor.py --mode hook
