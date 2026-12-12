@@ -40,12 +40,12 @@
     "CognitiveComplexity|src/main/java/org/jsoup/select/QueryParser.java|cssNthChild(boolean, boolean)": 27,
     "CognitiveComplexity|src/main/java/org/jsoup/select/StructuralEvaluator.java|evaluateMatch(Element, Node, Element)": 16
   },
-  "baseline_commit": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+  "baseline_commit": "2c33644c6ef7863f0884cadc2f85f4d33f4623e4",
   "baseline_tag": "sensor-baseline",
   "hook_sha256": "e745fa3d8a52ce47fd58987573296838a827700eead108431cd921e7a19fca97",
   "pmd_version": "7.30.0",
   "protected_hashes": {
-    ".opencode/plugins/quality-sensor/index.ts": "79d3e624c978af4fbed7a3ee26600d79661d0726c9b2341636540249c9c43e57",
+    ".opencode/plugins/quality-sensor/index.ts": "0c0836c110a63fdd554c896f920e6bf2839cc48ec41bb1f08df91a7649a1196d",
     "sensor/hooks/pre-commit": "e745fa3d8a52ce47fd58987573296838a827700eead108431cd921e7a19fca97",
     "sensor/pmd-ruleset.xml": "5cc2864aac7dc50aa3fb42740b77ad6c745409bf952e6817c491e0bb51449a67",
     "sensor/quality_sensor.py": "c274075870e555fabf84f2415adc791c2cd4b603b92dea9b160db08603b17a65"
