@@ -833,6 +833,14 @@ public class HtmlTreeBuilder extends TreeBuilder {
         queue.set(i, in);
     }
 
+    private boolean transitionFromCell(boolean last) {
+        if (!last) {
+            transition(HtmlTreeBuilderState.InCell);
+            return true;
+        }
+        return false;
+    }
+
     /** Reset the insertion mode by searching up the stack for an appropriate insertion mode. */
     boolean resetInsertionMode() {
         // https://html.spec.whatwg.org/multipage/parsing.html#the-insertion-mode
@@ -842,63 +850,65 @@ public class HtmlTreeBuilder extends TreeBuilder {
             transition(HtmlTreeBuilderState.InBody);
         }
 
-        LOOP: for (int pos = stack.size() - 1; pos >= 0; pos--) {
+        for (int pos = stack.size() - 1; pos >= 0; pos--) {
             boolean last = pos == 0;
             Element node = last && fragmentParsing ? contextElement : stack.get(pos);
             String name = node != null && isHtmlEl(node) ? node.normalName() : "";
 
-            switch (name) {
-                case "td":
-                case "th":
-                    if (!last) {
-                        transition(HtmlTreeBuilderState.InCell);
-                        break LOOP;
-                    }
-                    break;
-                case "tr":
-                    transition(HtmlTreeBuilderState.InRow);
-                    break LOOP;
-                case "tbody":
-                case "thead":
-                case "tfoot":
-                    transition(HtmlTreeBuilderState.InTableBody);
-                    break LOOP;
-                case "caption":
-                    transition(HtmlTreeBuilderState.InCaption);
-                    break LOOP;
-                case "colgroup":
-                    transition(HtmlTreeBuilderState.InColumnGroup);
-                    break LOOP;
-                case "table":
-                    transition(HtmlTreeBuilderState.InTable);
-                    break LOOP;
-                case "template":
-                    HtmlTreeBuilderState tmplState = currentTemplateMode();
-                    Validate.notNull(tmplState, "Bug: no template insertion mode on stack!");
-                    transition(tmplState);
-                    break LOOP;
-                case "head":
-                    if (!last) {
-                        transition(HtmlTreeBuilderState.InHead);
-                        break LOOP;
-                    }
-                    break;
-                case "body":
-                    transition(HtmlTreeBuilderState.InBody);
-                    break LOOP;
-                case "frameset":
-                    transition(HtmlTreeBuilderState.InFrameset);
-                    break LOOP;
-                case "html":
-                    transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);
-                    break LOOP;
-            }
+            if (transitionForOpenElement(name, last)) break;
             if (last) {
                 transition(HtmlTreeBuilderState.InBody);
                 break;
             }
         }
         return state != origState;
+    }
+
+    private boolean transitionForOpenElement(String name, boolean last) {
+        switch (name) {
+            case "td":
+            case "th":
+                return transitionFromCell(last);
+            case "tr":
+                transition(HtmlTreeBuilderState.InRow);
+                return true;
+            case "tbody":
+            case "thead":
+            case "tfoot":
+                transition(HtmlTreeBuilderState.InTableBody);
+                return true;
+            case "caption":
+                transition(HtmlTreeBuilderState.InCaption);
+                return true;
+            case "colgroup":
+                transition(HtmlTreeBuilderState.InColumnGroup);
+                return true;
+            case "table":
+                transition(HtmlTreeBuilderState.InTable);
+                return true;
+            case "template":
+                HtmlTreeBuilderState tmplState = currentTemplateMode();
+                Validate.notNull(tmplState, "Bug: no template insertion mode on stack!");
+                transition(tmplState);
+                return true;
+            case "head":
+                if (!last) {
+                    transition(HtmlTreeBuilderState.InHead);
+                    return true;
+                }
+                return false;
+            case "body":
+                transition(HtmlTreeBuilderState.InBody);
+                return true;
+            case "frameset":
+                transition(HtmlTreeBuilderState.InFrameset);
+                return true;
+            case "html":
+                transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);
+                return true;
+            default:
+                return false;
+        }
     }
 
     /** Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */
